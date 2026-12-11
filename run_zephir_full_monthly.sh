@@ -44,7 +44,12 @@ function report_error_and_exit {
 echo "starting: `date` in $TMPDIR with data in $DATA_ROOT"
 
 us_fed_pub_exception_file=$FEDDOCS_HOME/feddocs_oclc_filter/oclcs_removed_from_registry.txt
-echo "fed pub exception file set in environment: $us_fed_pub_exception_file"
+if [ -r $us_fed_pub_exception_file ]; then
+  export us_fed_pub_exception_file=$us_fed_pub_exception_file
+  echo "fed pub exception file set in environment: $us_fed_pub_exception_file"
+else
+  report_error_and_exit "file $us_fed_pub_exception_file not readable, exiting"
+fi
 
 # File from zephir contains ~9 million records as of 2022
 SPLITCOUNT=1000000
