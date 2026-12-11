@@ -39,8 +39,6 @@ function report_error_and_exit {
   exit 1
 }
 
-export us_fed_pub_exception_file="$FEDDOCS_HOME/feddocs_oclc_filter/oclcs_removed_from_registry.txt"
-
 ZEPHIR_VUFIND_EXPORT=ht_bib_export_incr_${zephir_date}.json.gz 
 ZEPHIR_VUFIND_DELETE=vufind_removed_cids_${zephir_date}.txt.gz
 ZEPHIR_VUFIND_DOLL_D=vufind_incremental_${zephir_date}_dollar_dup.txt
@@ -49,7 +47,14 @@ REPORT_FILE=${BASENAME}_report.txt
 
 echo "starting: `date`"
 echo "basename is $BASENAME"
-echo "fed pub exception file set in environment: $us_fed_pub_exception_file"
+
+us_fed_pub_exception_file=$FEDDOCS_HOME/feddocs_oclc_filter/oclcs_removed_from_registry.txt
+if [ -r $us_fed_pub_exception_file ]; then
+  export us_fed_pub_exception_file=$us_fed_pub_exception_file
+  echo "fed pub exception file set in environment: $us_fed_pub_exception_file"
+else
+  report_error_and_exit "file $us_fed_pub_exception_file not readable, exiting"
+fi
 
 echo "`date`: zephir incremental extract started"
 echo "`date`: retrieve $ZEPHIR_VUFIND_EXPORT"
